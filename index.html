@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AussieTech Solutions | Active Directory JML Lab</title>
+<meta name="description" content="Interactive write-up of a Windows Server 2025 lab where I automated Active Directory joiner, mover and leaver workflows with PowerShell.">
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--brand:#1d4ed8;--brand-ink:#fff;
+  --join:#1d4ed8;--move:#b45309;--leave:#b91c1c;--rest:#15803d;--rep:#6d28d9;--code:#0b1220;--codeink:#e2e8f0;
+  --ok:#15803d;--okbg:#dcfce7;--warn:#92400e;--warnbg:#fef3c7;--no:#991b1b;--nobg:#fee2e2;--shadow:0 1px 3px rgba(15,23,42,.08),0 8px 24px rgba(15,23,42,.06);
+}
+[data-theme="dark"]{
+  --bg:#0b1220;--card:#111a2e;--ink:#e5eaf3;--mute:#9fb0c8;--line:#24324d;--brand:#60a5fa;--brand-ink:#0b1220;
+  --join:#60a5fa;--move:#fbbf24;--leave:#f87171;--rest:#4ade80;--rep:#a78bfa;--code:#060b16;--codeink:#e2e8f0;
+  --ok:#86efac;--okbg:#14351f;--warn:#fde68a;--warnbg:#3b2a0b;--no:#fecaca;--nobg:#3b1414;--shadow:0 1px 3px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+a{color:var(--brand)}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:6px;height:56px;overflow-x:auto}
+nav.top a{white-space:nowrap;text-decoration:none;color:var(--mute);padding:6px 11px;border-radius:999px;font-size:14px;font-weight:600}
+nav.top a:hover{background:var(--line);color:var(--ink)}
+nav.top a.on{background:var(--brand);color:var(--brand-ink)}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+.theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+header.hero{padding:64px 0 40px;background:linear-gradient(135deg,#0f172a,#1e3a8a 60%,#4c1d95);color:#fff}
+.hero h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:0 0 14px;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;max-width:760px;color:#dbe4ff;margin:0 0 24px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;background:rgba(255,255,255,.14);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:34px;line-height:1.1}
+.stat span{font-size:13px;color:#cbd5ff}
+section{padding:54px 0 6px}
+h2{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:19px;margin:26px 0 8px}
+.kicker{color:var(--brand);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.intro{color:var(--mute);max-width:760px;margin:6px 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-right:6px}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-no{background:var(--nobg);color:var(--no)}
+ul.clean{margin:10px 0 0;padding-left:20px}ul.clean li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.scroll{overflow-x:auto}
+figure.diagram{margin:0}
+figure.diagram img{width:100%;border-radius:14px;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:700;font-size:15px}
+.tab[aria-selected="true"]{color:#fff;border-color:transparent}
+.panel{display:none}.panel.on{display:block}
+.panelhead{border-left:6px solid var(--c,var(--brand));padding-left:14px;margin-bottom:14px}
+.panelhead h3{margin:0}
+.panelhead small{color:var(--mute)}
+ol.steps{margin:8px 0 0;padding-left:22px}ol.steps li{margin:6px 0}
+pre{background:var(--code);color:var(--codeink);border-radius:12px;padding:14px 16px;overflow-x:auto;font:13.5px/1.55 Consolas,"Cascadia Mono",monospace;margin:10px 0}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em}
+p code,li code,td code{background:var(--line);border-radius:5px;padding:1px 6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:14px}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);cursor:zoom-in;text-align:left;padding:0;color:inherit}
+.shot:hover{border-color:var(--brand)}
+.shot img{display:block;width:100%;height:120px;object-fit:cover;object-position:top left;background:#0b1220}
+.shot span{display:block;padding:8px 10px;font-size:13px;line-height:1.35}
+.shot span b{display:block;font-size:12px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+/* people */
+.people{display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:760px){.people{grid-template-columns:1fr}}
+.plist{display:flex;flex-direction:column;gap:8px}
+.person{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;text-align:left}
+.person small{display:block;color:var(--mute)}
+.person[aria-selected="true"]{border-color:var(--brand)}
+.tl{list-style:none;margin:12px 0 0;padding:0;border-left:3px solid var(--line)}
+.tl li{position:relative;margin:0 0 14px;padding-left:18px}
+.tl li::before{content:"";position:absolute;left:-8px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--c,var(--brand));border:2px solid var(--card)}
+.tl small{color:var(--mute);display:block}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:6px}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kv small{display:block;color:var(--mute);font-size:12px}
+/* tests */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+input[type=search]{flex:1;min-width:200px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit}
+.pass{color:var(--ok);font-weight:700}
+.evbtn{border:1px solid var(--line);background:transparent;color:var(--brand);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600}
+/* accordion */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0;margin:10px 0}
+summary{cursor:pointer;padding:13px 16px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-weight:800}
+details[open] summary::before{content:"\2212"}
+details .body{padding:0 16px 14px 50px;color:var(--ink)}
+details .body p{margin:6px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px}
+footer{margin-top:60px;padding:30px 0 50px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(2,6,23,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#lb.on{display:flex}
+#lb img{max-width:min(1200px,96vw);max-height:72vh;border-radius:8px;background:#000;object-fit:contain}
+#lb .cap{color:#e2e8f0;max-width:900px;text-align:center;margin-top:12px}
+#lb .cap b{display:block;font-size:18px}
+#lb .cap small{color:#94a3b8}
+#lb .ctl{position:absolute;top:14px;right:16px;display:flex;gap:8px}
+#lb button{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px 14px}
+#lb .nv{position:absolute;top:50%;transform:translateY(-50%);font-size:22px}
+#lb .prev{left:12px}#lb .next{right:12px}
+@media print{nav.top,.theme,#lb{display:none!important}.panel{display:block!important}header.hero{background:#fff;color:#000}.stat{border-color:#999}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+<div class="wrap">
+<a href="#overview">Overview</a><a href="#scope">Scope</a><a href="#lab">Lab</a><a href="#lifecycle">Workflows</a><a href="#evidence">Evidence</a><a href="#people">People</a><a href="#tests">Tests</a><a href="#fixes">What broke</a><a href="#limits">Limits</a>
+<span class="sp"></span>
+<button class="theme" id="themeBtn" type="button" aria-label="Switch between light and dark">Dark mode</button>
+</div>
+</nav>
+
+<header class="hero" id="overview">
+<div class="wrap">
+<div class="meta"><span class="pill">Home lab</span><span class="pill">Windows Server 2025</span><span class="pill">PowerShell 5.1</span><span class="pill">December 2026</span></div>
+<h1>AussieTech Solutions<br>Active Directory joiner, mover and leaver lab</h1>
+<p class="lead">I built a small company in VirtualBox and ran its whole employee account lifecycle from PowerShell. Six people joined, one changed department, one left and came back, and a scheduled task now writes a daily HTML report. Every claim below has a screenshot next to it, and I've marked what I didn't test.</p>
+<div class="stats" id="stats">
+<div class="stat"><b data-n="6">0</b><span>employee accounts</span></div>
+<div class="stat"><b data-n="6">0</b><span>department security groups</span></div>
+<div class="stat"><b data-n="20">0</b><span>validation checks passed</span></div>
+<div class="stat"><b data-n="4">0</b><span>PowerShell scripts</span></div>
+<div class="stat"><b data-n="31">0</b><span>evidence screenshots</span></div>
+</div>
+</div>
+</header>
+
+<main class="wrap">
+
+<section id="scope">
+<div class="kicker">Read this first</div>
+<h2>What this project proves, and what it doesn't</h2>
+<p class="intro">Recruiters get a lot of lab write-ups that quietly stretch the truth. I'd rather you know exactly where the line sits, so here it is.</p>
+<div class="grid2">
+<div class="card"><span class="badge b-ok">Seen on screen</span>
+<ul class="clean">
+<li>CSV-driven bulk onboarding, with a <code>-WhatIf</code> preview first.</li>
+<li>Department group membership after every change.</li>
+<li>A department move that shows up in Emma's Windows session on CLIENT01.</li>
+<li>An offboarding with an account snapshot, then a recovery from that snapshot.</li>
+<li>A ticket-based audit log, including the corrections.</li>
+<li>An HTML report and a scheduled task that returns result 0.</li>
+</ul></div>
+<div class="card"><span class="badge b-warn">Configured, not observed</span>
+<ul class="clean">
+<li>The 9:00 AM daily run. I triggered the task by hand and haven't watched it fire on its own.</li>
+</ul>
+<span class="badge b-no" style="margin-top:14px">Not tested</span>
+<ul class="clean">
+<li>File-share permissions driven by the JML groups.</li>
+<li>A disabled account being refused at sign-in.</li>
+<li>Anything with Microsoft Entra ID, Microsoft 365 or a ticketing tool.</li>
+</ul></div>
+</div>
+<p style="color:var(--mute);margin-top:14px">The lifecycle work was done with PowerShell commands and loops. It isn't a finished JML application, and I'd say so in an interview too. The scripts I kept are small helpers for settings, scope checking, logging and reporting.</p>
+</section>
+
+<section id="lab">
+<div class="kicker">Environment</div>
+<h2>The lab</h2>
+<p class="intro">Two virtual machines on one isolated network. DC01 runs the domain, CLIENT01 is the machine an employee would actually sit at.</p>
+<div class="grid2">
+<figure class="diagram card"><img src="docs/network-architecture.svg" alt="Network diagram: DC01 and CLIENT01 on the ITLAB internal network, with DC01 also on NAT"><figcaption>Figure 1. DC01 hands out sign-in and DNS to CLIENT01 over the ITLAB network. Only DC01 has a NAT adapter.</figcaption></figure>
+<div class="card scroll">
+<table>
+<tr><th></th><th>DC01</th><th>CLIENT01</th></tr>
+<tr><td>System</td><td>Windows Server 2025</td><td>Windows 11</td></tr>
+<tr><td>Role</td><td>AD DS and DNS</td><td>Domain-joined endpoint</td></tr>
+<tr><td>IP address</td><td>192.168.50.10</td><td>192.168.50.20</td></tr>
+<tr><td>Domain</td><td colspan="2">corp.example.test (NetBIOS name CORP)</td></tr>
+<tr><td>Shell</td><td colspan="2">Windows PowerShell 5.1</td></tr>
+</table>
+<h3>How the directory is laid out</h3>
+<p>I made one OU called <code>JML-Lab</code> under <code>AussieTech-Solutions</code> so every script touches only lab accounts. Inside it sit one OU per department (IT, HR, Finance, Sales, Operations, Management), a <code>Security-Groups</code> OU and a <code>Disabled-Users</code> OU. The six groups are <code>JML_IT_Users</code>, <code>JML_HR_Users</code>, <code>JML_Finance_Users</code>, <code>JML_Sales_Users</code>, <code>JML_Operations_Users</code> and <code>JML_Management_Users</code>.</p>
+</div>
+</div>
+<h3>Project folder and scripts</h3>
+<div class="card scroll"><table>
+<tr><th>Path</th><th>What's in it</th></tr>
+<tr><td><code>src</code></td><td><code>Config.ps1</code> (paths and OUs), <code>Safety.ps1</code> (scope check), <code>Logging.ps1</code> (audit log), <code>Report.ps1</code> (HTML report)</td></tr>
+<tr><td><code>data</code></td><td><code>Joiners.csv</code>, the onboarding list</td></tr>
+<tr><td><code>logs</code></td><td>Ticket-based audit log</td></tr>
+<tr><td><code>snapshots</code></td><td>Account and group exports taken before offboarding (kept private, not in this repo)</td></tr>
+<tr><td><code>reports</code></td><td><code>EmployeeReport.html</code></td></tr>
+</table>
+<p style="color:var(--mute);margin-bottom:0">The lab folder on DC01 still has a folder called <code>docas</code> from a typo. The repo uses <code>docs</code>.</p></div>
+</section>
+
+<section id="lifecycle">
+<div class="kicker">The work</div>
+<h2>Workflows, step by step</h2>
+<p class="intro">Pick a stage. Each one lists what I did, the commands that appear in my screenshots, and the evidence. Click any thumbnail to enlarge it.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panels"></div>
+<figure class="diagram card" style="margin-top:22px"><img src="docs/jml-workflow.svg" alt="Joiner, Mover, Leaver and Restore feeding one audit log, with a scheduled report"><figcaption>Figure 2. All four workflows write to the same log, and the report reads straight from Active Directory.</figcaption></figure>
+</section>
+
+<section id="evidence">
+<div class="kicker">Evidence</div>
+<h2>All screenshots</h2>
+<p class="intro">Every ObjectGUID and SID is blacked out. They're lab values, but nobody needs them in a public repo.</p>
+<div class="chips" id="chips" role="group" aria-label="Filter screenshots"></div>
+<div class="shots" id="gallery"></div>
+</section>
+
+<section id="people">
+<div class="kicker">Explorer</div>
+<h2>Follow one employee</h2>
+<p class="intro">Pick a person to see what happened to their account, in order, with the ticket and log line behind it.</p>
+<div class="people">
+<div class="plist" id="plist" role="tablist"></div>
+<div class="card" id="pcard"></div>
+</div>
+<h3>Where everyone ended up</h3>
+<div class="card scroll"><table>
+<tr><th>Employee</th><th>Department</th><th>Title</th><th>Group</th><th>Status</th></tr>
+<tr><td>Oliver Smith (JML001)</td><td>IT</td><td>IT Support Technician</td><td>JML_IT_Users</td><td class="pass">Active</td></tr>
+<tr><td>Emma Brown (JML002)</td><td>IT, moved from HR</td><td>IT Support Officer</td><td>JML_IT_Users</td><td class="pass">Active</td></tr>
+<tr><td>Noah Taylor (JML003)</td><td>Finance</td><td>Finance Officer</td><td>JML_Finance_Users</td><td class="pass">Active, restored</td></tr>
+<tr><td>Amelia White (JML004)</td><td>Sales</td><td>Sales Officer</td><td>JML_Sales_Users</td><td class="pass">Active</td></tr>
+<tr><td>Lucas Harris (JML005)</td><td>Operations</td><td>Operations Officer</td><td>JML_Operations_Users</td><td class="pass">Active</td></tr>
+<tr><td>Mia Clark (JML006)</td><td>Management</td><td>Team Leader</td><td>JML_Management_Users</td><td class="pass">Active</td></tr>
+</table>
+<p style="color:var(--mute);margin-bottom:0">JML_HR_Users ended up empty, because Emma was the only HR employee.</p></div>
+</section>
+
+<section id="tests">
+<div class="kicker">Validation</div>
+<h2>Twenty checks</h2>
+<p class="intro">Each row links to the screenshot that backs it up.</p>
+<div class="tools">
+<input type="search" id="tsearch" placeholder="Search checks" aria-label="Search checks">
+<div class="chips" id="tchips" style="margin:0" role="group" aria-label="Filter checks by area"></div>
+</div>
+<div class="card scroll">
+<table><thead><tr><th>ID</th><th>Check</th><th>Expected</th><th>Result</th><th>Evidence</th></tr></thead><tbody id="tbody"></tbody></table>
+<p id="tcount" style="color:var(--mute);margin:12px 0 0"></p>
+</div>
+</section>
+
+<section id="fixes">
+<div class="kicker">Troubleshooting</div>
+<h2>What went wrong</h2>
+<p class="intro">Plenty did. Most of it was typing mistakes, and fixing them took longer than the actual admin work. These are the ones I can point to in screenshots.</p>
+<div id="fixlist"></div>
+</section>
+
+<section id="limits">
+<div class="kicker">Honest edges</div>
+<h2>Limits and next steps</h2>
+<div class="grid2">
+<div class="card"><h3 style="margin-top:0">Limits</h3>
+<ul class="clean">
+<li>This is a single-admin home lab with made-up people and tickets.</li>
+<li>The Safety script is a check inside my own script. It stops nothing outside it and isn't a permission boundary.</li>
+<li>Recovery came from exported attributes and group lists. It isn't an Active Directory backup, and it can't bring a password back, which is why the restore resets one.</li>
+<li>The audit log is a text file on the same server. Anyone with admin rights could edit it.</li>
+<li>The scheduled task runs as Administrator because it's a lab. Production would use a delegated service account.</li>
+</ul></div>
+<div class="card"><h3 style="margin-top:0">What I'd do next</h3>
+<ul class="clean">
+<li>Turn the loops into proper Joiner, Mover, Leaver and Restore scripts with parameter checks and duplicate protection.</li>
+<li>Add Pester tests.</li>
+<li>Check that file-share access actually follows the groups.</li>
+<li>Push requests through an ITSM tool such as ServiceNow, and look at Entra ID and Microsoft 365 for the cloud side.</li>
+</ul></div>
+</div>
+<h3>Skills this shows</h3>
+<div class="tags" id="skills"></div>
+</section>
+
+</main>
+
+<footer>
+<div class="wrap">
+<p><b>Minhajul Islam Nion</b>, Canberra. Built and written up in December 2026 as a personal IT lab. <a href="https://github.com/Nion9">GitHub</a> and <a href="https://www.linkedin.com/in/nion007">LinkedIn</a>.</p>
+<p>All names, tickets and identifiers are simulated.</p>
+</div>
+</footer>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+<div class="ctl"><button type="button" id="lbClose">Close (Esc)</button></div>
+<button class="nv prev" type="button" id="lbPrev" aria-label="Previous screenshot">&larr;</button>
+<img id="lbImg" alt="">
+<button class="nv next" type="button" id="lbNext" aria-label="Next screenshot">&rarr;</button>
+<div class="cap"><b id="lbT"></b><span id="lbC"></span><br><small id="lbN"></small></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+var SHOTS=[
+["01","01-VirtualBox-Lab-Environment","setup","VirtualBox lab","DC01 running with its Completed Lab snapshot, CLIENT01 powered off. I cropped out an unrelated VM."],
+["02","02-DC01-Server-Configuration","setup","DC01 configuration","hostname returns DC01, PowerShell is 5.1, and the domain is corp.example.test (CORP)."],
+["03","03-Project-Folder-Structure","setup","Project folder","C:\\AussieTech-JML with data, logs, reports, screenshots, snapshots, src and tests. The docas folder is a typo for docs."],
+["04","04-JML-Organisational-Units","setup","Organisational units","JML-Lab with the six department OUs, Security-Groups and Disabled-Users."],
+["05","05-Department-Security-Groups","setup","Security groups","All six JML groups, global security groups."],
+["06","06-PowerShell-Safety-Guard-Validation","setup","Safety guard","Get-JMLSafeUser refuses the built-in Administrator with 'Access denied: Account outside JML_Lab'."],
+["07","07-PowerShell-Logging-Script","setup","Logging function","Write-JMLLog writes a timestamped line, and a second test as Administrator shows up too."],
+["08","08-Employee-CSV-Data","joiner","Onboarding data","Joiners.csv loaded with Import-Csv, JML001 filtered out because I'd already built that account by hand."],
+["09","09-First-Employee-Provisioning-Dry-Run","joiner","First account, dry run","Group lookup, a duplicate check and New-ADUser -WhatIf for the first employee."],
+["10","10-First-Employee-AD-Validation","joiner","First account check","JML001 in the IT OU. The name came out wrong, so I renamed it and confirmed Domain Users and JML_IT_Users."],
+["11","11-Bulk-Onboarding-Dry-Run","joiner","Bulk dry run","New-ADUser -WhatIf for the other five, each landing in the right department OU."],
+["12","12-Bulk-Employee-Provisioning","joiner","Bulk creation","Five accounts created disabled. Oliver is the only one enabled at this point."],
+["13","13-Employee-Group-Assignment-Dry-Run","joiner","Group assignment dry run","Add-ADGroupMember -WhatIf targeting the HR, Finance, Sales, Operations and Management groups."],
+["14","14-Employee-Account-Activation","joiner","Activation","Enable-ADAccount in a loop, then all six users show Enabled True."],
+["15","15-Joiner-Audit-Logs","joiner","Joiner log","One JOINER line per account, REQ002 to REQ006."],
+["16","16-Mover-Before-Transfer","mover","Emma before the move","JML002 in the HR OU, department HR, title HR Officer, member of JML_HR_Users."],
+["17","17-Mover-OU-Transfer-Dry-Run","mover","Move dry run","The IT OU confirmed, then Move-ADObject -WhatIf on Emma's account."],
+["18","18-Mover-Security-Group-Update","mover","Move, then groups","Account moved, Department set to IT, title changed, JML_IT_Users added. Membership shows Domain Users and JML_IT_Users only."],
+["21","21-Leaver-Account-Snapshot","leaver","Snapshot before offboarding","Export-Clixml writes JML003.xml and JML003-Groups.xml."],
+["22","22-Leaver-Account-Disabled","leaver","Account disabled","The account list shows Noah Taylor with Enabled False."],
+["23","23-Leaver-Group-Removal","leaver","Group removal","Remove-ADGroupMember asks for confirmation, and afterwards only Domain Users is left."],
+["24","24-Leaver-Disabled-OU-Validation","leaver","Disabled-Users OU","JML003 now sits in OU=Disabled-Users and Enabled is False."],
+["25","25-Leaver-Audit-Logs","leaver","Leaver log","The first REQ008 entry went in with an empty message. I added a completed one rather than editing it."],
+["26","26-Account-Recovery-Snapshot-Import","recovery","Snapshot import","Import-Clixml brings back Noah's name, department, title and group from the snapshot files."],
+["27","27-Restored-Account-Validation","recovery","Restored account","Noah is back in the Finance OU, enabled, with Finance Officer and JML_Finance_Users."],
+["28","28-Task-Scheduler-Configuration","report","Scheduled task","AussieTech Daily Employee Report, set for 9:00 AM daily, run whether the user is logged on or not, with highest privileges."],
+["29","29-Scheduled-Task-Success","report","Task result","LastTaskResult 0 and no missed runs, and the report file's write time matches the run."],
+["30","30-Generated-Employee-HTML-Report","report","Generated report","Total 6, Active 6, Disabled 0, one row per employee."],
+["31","31-Final-JML-Audit-Logs","report","Final audit log","The full log, with the REQ007 correction and the completed leaver entry kept in place."],
+["32","32-Final-Security-Group-Validation","report","Final group check","Every JML group listed with its members. HR is empty and IT holds Oliver and Emma."],
+["33","33-CLIENT01-Mover-Validation","mover","Client-side check","Signed in as JML002 on CLIENT01, whoami /groups shows CORP\\JML_IT_Users."]
+];
+var PH={
+ setup:{label:"Lab setup",color:"#475569",title:"Setting up the lab",sub:"Domain, structure, safety check and logging",
+  sum:"Before touching any accounts I wanted a place to work and a way to see what I'd done. That meant a dedicated OU, six groups, a scope check and a log function.",
+  steps:["Build the domain on DC01 and join CLIENT01.","Create the JML-Lab OU, department OUs, Security-Groups and Disabled-Users.","Create the six department groups.","Write Config.ps1 with the paths and OUs, then Safety.ps1 and Logging.ps1.","Test the safety check against the built-in Administrator account (it refused) and write two test lines to the log."],
+  cmd:"Get-ADOrganizationalUnit -Filter * -SearchBase $BaseOU | Select-Object Name\nGet-ADGroup -Filter * -SearchBase $BaseOU | Select-Object Name, GroupScope, GroupCategory\nGet-JMLSafeUser Administrator\n# Access denied: Account outside JML_Lab",
+  res:"The scope check works as a guard inside my own scripts. It doesn't restrict any other command in the shell."},
+ joiner:{label:"Joiner",color:"#1d4ed8",title:"Joiner: onboarding",sub:"Tickets REQ002 to REQ006",
+  sum:"A new starter needs an account in the right OU, the right department group and a temporary password they have to change at first sign-in. I built the first account by hand and checked it closely. The other five came from the CSV.",
+  steps:["Import Joiners.csv and drop JML001, who already existed.","Preview the batch with -WhatIf.","Create each account disabled, in its department OU.","Fill in EmployeeID, title, first and last name and the sign-in name.","Add each person to their JML_ department group.","Set a temporary password from a hidden prompt and force a change at next logon.","Enable the accounts.","Write one JOINER log line per person, with the ticket."],
+  cmd:"$Employees = Import-Csv C:\\AussieTech-JML\\data\\Joiners.csv\n$NewEmployees = $Employees | Where-Object EmployeeID -ne \"JML001\"\n\nforeach ($E in $NewEmployees) {\n  $Name = \"$($E.FirstName) $($E.LastName)\"\n  $OU   = \"OU=$($E.Department),$BaseOU\"\n  New-ADUser -Name $Name -SamAccountName $E.EmployeeID -Path $OU -Enabled $false -ErrorAction Stop\n}\n\nforeach ($E in $NewEmployees) { Enable-ADAccount $E.EmployeeID -ErrorAction Stop }",
+  res:"All six accounts enabled, each in the right OU and group."},
+ mover:{label:"Mover",color:"#b45309",title:"Mover: HR to IT",sub:"Ticket REQ007, Emma Brown (JML002)",
+  sum:"Moving someone is easy to get half right. The account has to change OU and attributes, and the old department group has to go as well, or they keep access they no longer need.",
+  steps:["Read Emma's account and groups before changing anything.","Confirm the destination OU exists.","Preview the move with -WhatIf.","Move the account to the IT OU.","Set Department to IT and the title to IT Support Officer.","Add her to JML_IT_Users and take her out of JML_HR_Users.","Log it, then check from CLIENT01."],
+  cmd:"Get-ADUser JML002 | Move-ADObject -TargetPath $NewOU\nSet-ADUser JML002 -Department IT\nSet-ADUser JML002 -Title \"IT Support Officer\"\nAdd-ADGroupMember JML_IT_Users -Members JML002\n\n# on CLIENT01, signed in as JML002\nwhoami /groups | findstr /I JML_\n# CORP\\JML_IT_Users",
+  res:"The HR group is gone and the IT group shows up in the Windows session. I first logged this under REQ001 by mistake and fixed it with a CORRECTION line."},
+ leaver:{label:"Leaver",color:"#b91c1c",title:"Leaver: offboarding",sub:"Ticket REQ008, Noah Taylor (JML003)",
+  sum:"I disable people and move them rather than delete them, so I can undo a mistake. Before touching anything I saved what I'd need to put the account back.",
+  steps:["Export the account's properties and group list to XML.","Disable the account.","Remove JML_Finance_Users.","Move the account to Disabled-Users.","Check status, OU and remaining groups.","Log it."],
+  cmd:"$User = Get-ADUser JML003 -Properties *\n$User | Export-Clixml C:\\AussieTech-JML\\snapshots\\JML003.xml\nGet-ADPrincipalGroupMembership JML003 | Export-Clixml C:\\AussieTech-JML\\snapshots\\JML003-Groups.xml\n\nRemove-ADGroupMember JML_Finance_Users -Members JML003\nGet-ADUser JML003 | Move-ADObject -TargetPath $DisabledOU",
+  res:"Noah ends up in Disabled-Users, disabled, with only Domain Users left. I didn't test a sign-in attempt against the disabled account."},
+ recovery:{label:"Recovery",color:"#15803d",title:"Recovery: undoing an offboarding",sub:"Incident INC003, Noah Taylor (JML003)",
+  sum:"The scenario is that Noah was offboarded by mistake. The snapshot holds his attributes and groups, but not his password, so that part gets reset.",
+  steps:["Import both snapshot files.","Look over the original settings.","Move the account back to the Finance OU.","Restore Department and Title.","Add JML_Finance_Users again.","Reset the password and require a change at logon.","Enable the account, log it and check."],
+  cmd:"$Backup = Import-Clixml C:\\AussieTech-JML\\snapshots\\JML003.xml\n$Group  = Import-Clixml C:\\AussieTech-JML\\snapshots\\JML003-Groups.xml\n\n$Password = Read-Host \"Temporary password\" -AsSecureString\nSet-ADAccountPassword JML003 -Reset -NewPassword $Password -ErrorAction Stop\nSet-ADUser JML003 -ChangePasswordAtLogon $true\nEnable-ADAccount JML003",
+  res:"Noah is back in Finance with the right title and group. One thing to know: the snapshots are account exports, so this isn't a substitute for a real backup."},
+ report:{label:"Reporting",color:"#6d28d9",title:"Reporting and final checks",sub:"Report.ps1 and Task Scheduler",
+  sum:"Report.ps1 reads every user in JML-Lab and writes an HTML table with totals. Task Scheduler runs it at 9:00 AM every day. I ran the task by hand to check it, and the last run came back clean.",
+  steps:["Pull name, ID, department, title and status for the OU.","Count active and disabled accounts.","Write the HTML with a styled table.","Register the task: powershell.exe with -NoProfile -NonInteractive -File pointing at Report.ps1.","Run it manually, check LastTaskResult and the file's write time.","Read the log and the group list one last time."],
+  cmd:"Get-ScheduledTaskInfo -TaskName \"AussieTech Daily Employee Report\"\n# LastTaskResult : 0\n# NumberOfMissedRuns : 0\n# NextRunTime : 9:00:00 AM\n\nGet-Item C:\\AussieTech-JML\\reports\\EmployeeReport.html | Select Name, LastWriteTime",
+  res:"6 total, 6 active, 0 disabled. I haven't seen it run unattended at 9:00 AM."}
+};
+var ORDER=["setup","joiner","mover","leaver","recovery","report"];
+var CHIPS=[["all","All"],["setup","Setup"],["joiner","Joiner"],["mover","Mover"],["leaver","Leaver"],["recovery","Recovery"],["report","Reporting"]];
+
+var PEOPLE=[
+ {id:"JML001",name:"Oliver Smith",dept:"IT",title:"IT Support Technician",group:"JML_IT_Users",status:"Active",c:"#1d4ed8",
+  ev:[["Joiner","Built by hand as the test account.","New-ADUser -WhatIf first, then the real thing (shots 09, 10)"],["Fix","The name came out as a backslash and a space, then Smith. I renamed it with Rename-ADObject and set the display name.","Shot 10"],["Check","Membership confirmed: Domain Users and JML_IT_Users.","Shot 10"]]},
+ {id:"JML002",name:"Emma Brown",dept:"IT (was HR)",title:"IT Support Officer (was HR Officer)",group:"JML_IT_Users",status:"Active",c:"#b45309",
+  ev:[["Joiner","Created from the CSV, ticket REQ002.","12:16:23 | REQ002 | JOINER | Onboarded JML002"],["Mover","Moved from HR to IT.","12:31:46 | REQ001 | MOVER | JML002 transfered from HR to IT"],["Correction","Wrong ticket on the line above, so I added a correction.","12:34:46 | REQ007 | CORRECTION"],["Client","Signed in on CLIENT01. The token shows CORP\\JML_IT_Users.","Shot 33"]]},
+ {id:"JML003",name:"Noah Taylor",dept:"Finance",title:"Finance Officer",group:"JML_Finance_Users",status:"Active, restored",c:"#b91c1c",
+  ev:[["Joiner","Created from the CSV, ticket REQ003.","12:16:23 | REQ003 | JOINER | Onboarded JML003"],["Leaver","Snapshot taken, account disabled, group removed, moved to Disabled-Users.","13:20:48 | REQ008 | LEAVER | JML003 offboarded"],["Restore","Snapshot imported, account moved back, group and title restored, password reset, enabled.","19:45:03 | INC003 | RESTORE | JML003 restored to Finance"],["Check","Finance OU, Enabled True, JML_Finance_Users.","Shots 27 and 32"]]},
+ {id:"JML004",name:"Amelia White",dept:"Sales",title:"Sales Officer",group:"JML_Sales_Users",status:"Active",c:"#1d4ed8",
+  ev:[["Joiner","Created from the CSV, ticket REQ004, no changes since.","12:16:23 | REQ004 | JOINER | Onboarded JML004"]]},
+ {id:"JML005",name:"Lucas Harris",dept:"Operations",title:"Operations Officer",group:"JML_Operations_Users",status:"Active",c:"#1d4ed8",
+  ev:[["Joiner","Created from the CSV, ticket REQ005, no changes since.","12:16:23 | REQ005 | JOINER | Onboarded JML005"]]},
+ {id:"JML006",name:"Mia Clark",dept:"Management",title:"Team Leader",group:"JML_Management_Users",status:"Active",c:"#1d4ed8",
+  ev:[["Joiner","Created from the CSV, ticket REQ006, no changes since.","12:16:23 | REQ006 | JOINER | Onboarded JML006"]]}
+];
+
+var TESTS=[
+["TC001","Domain configuration","The right AD domain is identified","setup","02"],
+["TC002","OU structure","The JML OUs exist","setup","04"],
+["TC003","Security groups","Six department groups exist","setup","05"],
+["TC004","Safety check","An account outside JML-Lab is rejected","setup","06"],
+["TC005","Bulk creation dry run","Account creation is previewed, nothing created","joiner","11"],
+["TC006","Bulk account creation","Five more accounts are created","joiner","12"],
+["TC007","Account activation","Six accounts enabled","joiner","14"],
+["TC008","Department transfer","Emma moves from HR to IT","mover","17"],
+["TC009","Mover group check","IT group added, HR group gone","mover","18"],
+["TC010","Account snapshot","Account and group XML files written","leaver","21"],
+["TC011","Account disablement","The account is disabled","leaver","22"],
+["TC012","Leaver group removal","Finance membership removed","leaver","23"],
+["TC013","Disabled OU placement","Account sits in Disabled-Users","leaver","24"],
+["TC014","Account recovery","The account is restored from the snapshot","recovery","26"],
+["TC015","Recovery group check","Finance membership is back","recovery","27"],
+["TC016","Audit logging","Administrative records are written","report","31"],
+["TC017","HTML report","The report is generated","report","30"],
+["TC018","Scheduled task run","Manual run succeeds","report","29"],
+["TC019","Final group check","Each group holds the right people","report","32"],
+["TC020","Client-side mover check","IT group appears in the Windows session","mover","33"]
+];
+
+var FIXES=[
+["Account name with a stray backslash","Oliver's first account came out with a name that started with a backslash and a space. I renamed the object and reset the display name, then checked his groups again.","Shots 09, 10"],
+["Typos in commands","Inport-Csv, SetADUser, SureName, Deaprtment, a missing dash on -Enabled and a mistyped -Path all threw errors on the way. PowerShell tells you what it can't find, so reading the red text carefully was usually enough.","Visible in my working screenshots, not kept in the repo"],
+["Group names that didn't exist","I typed JML_IT_User and JML_Sales_User at one point. Get-ADGroup said it couldn't find them, so I listed the real names and used those.","Shots 05, 13"],
+["Log file in the wrong place","Write-JMLLog first tried to write into C:\\WINDOWS\\system32\\ProjectRoot\\logs because the path variable wasn't set. I loaded Config.ps1 first and pointed it at C:\\AussieTech-JML\\Logs.","Shot 07"],
+["Config.ps1 wouldn't load","A stray quote in the Disabled OU line stopped the whole script from parsing. Fixing the quoting got the variables loading again.","Shot 06 shows it loading cleanly"],
+["Wrong ticket on the mover log","The log line said REQ001 when it should have said REQ007. I left it alone and added a CORRECTION line, so the history still shows what happened.","Shot 31"],
+["Blank leaver entry","The first REQ008 line went in with no message. I wrote a second, complete one instead of deleting the first.","Shots 25, 31"],
+["Report counts were wrong","An early version of the report said Active was blank and Disabled was 6. I fixed how it counts enabled accounts, and the final report shows 6 active and 0 disabled.","Shot 30"],
+["Scheduled task failed with result 1","The first setup couldn't find powershell.exe by name, and the arguments had a typo in the -File switch. Using the full path and fixing the switch got LastTaskResult to 0.","Shots 28, 29"],
+["CLIENT01 said the domain wasn't available","The first sign-in as an employee failed with a domain message. A later attempt worked and the group check passed. I didn't write down what fixed it, so I can't tell you.","Shot 33"]
+];
+
+var SKILLS=["Active Directory","OUs and security groups","PowerShell and CSV processing","Account lifecycle","Account recovery","Audit logging","Windows Server 2025","Windows 11 endpoints","VirtualBox and internal networking","DNS and domain sign-in","Task Scheduler","HTML reporting","Troubleshooting","Technical documentation"];
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a){if(k==="class")e.className=a[k];else e.setAttribute(k,a[k])}if(h!==undefined)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shotBy(n){for(var i=0;i<SHOTS.length;i++)if(SHOTS[i][0]===n)return i;return -1}
+
+/* ---------- theme ---------- */
+var root=document.documentElement,tb=$("#themeBtn");
+function setTheme(t){root.setAttribute("data-theme",t);tb.textContent=t==="dark"?"Light mode":"Dark mode"}
+setTheme(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+tb.addEventListener("click",function(){setTheme(root.getAttribute("data-theme")==="dark"?"light":"dark")});
+
+/* ---------- counters ---------- */
+var counted=false;
+function runCount(){
+  if(counted)return;counted=true;
+  document.querySelectorAll("[data-n]").forEach(function(b){
+    var n=+b.getAttribute("data-n"),t0=null;
+    function f(t){if(!t0)t0=t;var p=Math.min((t-t0)/900,1);b.textContent=Math.round(n*p);if(p<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f);
+  });
+}
+if("IntersectionObserver" in window){new IntersectionObserver(function(e,o){if(e[0].isIntersecting){runCount();o.disconnect()}}).observe($("#stats"))}else{runCount()}
+
+/* ---------- lightbox ---------- */
+var lb=$("#lb"),list=[],cur=0;
+function show(i){
+  cur=(i+list.length)%list.length;var s=SHOTS[list[cur]];
+  $("#lbImg").src="screenshots/"+s[1]+".png";$("#lbImg").alt=s[3]+": "+s[4];
+  $("#lbT").textContent=s[3];$("#lbC").textContent=s[4];$("#lbN").textContent="Screenshot "+s[0]+"  ("+(cur+1)+" of "+list.length+")";
+}
+function openLb(idx,group){list=group;show(group.indexOf(idx));lb.classList.add("on");$("#lbClose").focus()}
+function closeLb(){lb.classList.remove("on")}
+$("#lbClose").addEventListener("click",closeLb);
+$("#lbPrev").addEventListener("click",function(){show(cur-1)});
+$("#lbNext").addEventListener("click",function(){show(cur+1)});
+lb.addEventListener("click",function(e){if(e.target===lb)closeLb()});
+document.addEventListener("keydown",function(e){
+  if(!lb.classList.contains("on"))return;
+  if(e.key==="Escape")closeLb();if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1);
+});
+function thumb(i,group){
+  var s=SHOTS[i];
+  var b=el("button",{"class":"shot",type:"button","aria-label":"Open screenshot "+s[0]+", "+s[3]},
+    '<img loading="lazy" src="screenshots/'+s[1]+'.png" alt="">'+'<span><b>Screenshot '+s[0]+'</b>'+esc(s[3])+'</span>');
+  b.addEventListener("click",function(){openLb(i,group)});
+  return b;
+}
+
+/* ---------- workflow tabs ---------- */
+var tabs=$("#tabs"),panels=$("#panels");
+ORDER.forEach(function(k,ix){
+  var p=PH[k];
+  var t=el("button",{"class":"tab",role:"tab",type:"button","aria-selected":ix===1?"true":"false","data-k":k},p.label);
+  tabs.appendChild(t);
+  var ids=[];SHOTS.forEach(function(s,i){if(s[2]===k)ids.push(i)});
+  var pn=el("div",{"class":"panel"+(ix===1?" on":""),role:"tabpanel","data-k":k});
+  pn.style.setProperty("--c",p.color);
+  pn.innerHTML='<div class="card"><div class="panelhead"><h3>'+esc(p.title)+'</h3><small>'+esc(p.sub)+'</small></div><p>'+esc(p.sum)+'</p><h3>What I did</h3><ol class="steps">'+p.steps.map(function(s){return "<li>"+esc(s)+"</li>"}).join("")+'</ol><h3>Commands from my screenshots</h3><pre>'+esc(p.cmd)+'</pre><p><span class="badge b-ok">Result</span>'+esc(p.res)+'</p><h3>Evidence</h3><div class="shots"></div></div>';
+  var g=pn.querySelector(".shots");ids.forEach(function(i){g.appendChild(thumb(i,ids))});
+  panels.appendChild(pn);
+  t.addEventListener("click",function(){
+    tabs.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected","false");x.style.background="";x.style.borderColor=""});
+    panels.querySelectorAll(".panel").forEach(function(x){x.classList.remove("on")});
+    t.setAttribute("aria-selected","true");t.style.background=p.color;pn.classList.add("on");
+  });
+  if(ix===1)t.style.background=p.color;
+});
+
+/* ---------- gallery ---------- */
+var gal=$("#gallery"),chips=$("#chips");
+function drawGallery(f){
+  gal.innerHTML="";var ids=[];SHOTS.forEach(function(s,i){if(f==="all"||s[2]===f)ids.push(i)});
+  ids.forEach(function(i){gal.appendChild(thumb(i,ids))});
+}
+CHIPS.forEach(function(c,i){
+  var b=el("button",{"class":"chip",type:"button","aria-pressed":i===0?"true":"false"},c[1]);
+  b.addEventListener("click",function(){chips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");drawGallery(c[0])});
+  chips.appendChild(b);
+});
+drawGallery("all");
+
+/* ---------- people ---------- */
+var pl=$("#plist"),pc=$("#pcard");
+function showPerson(p,btn){
+  pl.querySelectorAll(".person").forEach(function(x){x.setAttribute("aria-selected","false")});btn.setAttribute("aria-selected","true");
+  pc.style.setProperty("--c",p.c);
+  pc.innerHTML='<h3 style="margin-top:0">'+esc(p.name)+' <small style="color:var(--mute);font-weight:400">'+p.id+'</small></h3>'+
+  '<div class="kv"><div><small>Department</small>'+esc(p.dept)+'</div><div><small>Title</small>'+esc(p.title)+'</div><div><small>Group</small>'+esc(p.group)+'</div><div><small>Status</small>'+esc(p.status)+'</div></div>'+
+  '<ul class="tl">'+p.ev.map(function(e){return '<li><b>'+esc(e[0])+'</b> '+esc(e[1])+'<small>'+esc(e[2])+'</small></li>'}).join("")+'</ul>';
+}
+PEOPLE.forEach(function(p,i){
+  var b=el("button",{"class":"person",type:"button",role:"tab","aria-selected":"false"},"<b>"+esc(p.name)+"</b><small>"+p.id+" · "+esc(p.dept)+"</small>");
+  b.addEventListener("click",function(){showPerson(p,b)});pl.appendChild(b);if(i===1)showPerson(p,b);
+});
+
+/* ---------- tests ---------- */
+var tbody=$("#tbody"),tsearch=$("#tsearch"),tchips=$("#tchips"),tfilter="all";
+function drawTests(){
+  var q=tsearch.value.toLowerCase(),n=0;tbody.innerHTML="";
+  TESTS.forEach(function(t){
+    if(tfilter!=="all"&&t[3]!==tfilter)return;
+    if(q&&(t[0]+" "+t[1]+" "+t[2]).toLowerCase().indexOf(q)<0)return;
+    n++;var tr=el("tr");
+    tr.innerHTML="<td>"+t[0]+"</td><td>"+esc(t[1])+"</td><td>"+esc(t[2])+'</td><td class="pass">Pass</td><td></td>';
+    var b=el("button",{"class":"evbtn",type:"button"},"Shot "+t[4]);
+    b.addEventListener("click",function(){var i=shotBy(t[4]);openLb(i,[i])});
+    tr.lastChild.appendChild(b);tbody.appendChild(tr);
+  });
+  $("#tcount").textContent=n+" of "+TESTS.length+" checks shown. All of them passed within the scope of this lab.";
+}
+CHIPS.forEach(function(c,i){
+  var b=el("button",{"class":"chip",type:"button","aria-pressed":i===0?"true":"false"},c[1]);
+  b.addEventListener("click",function(){tchips.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");tfilter=c[0]=== "report"?"report":c[0];drawTests()});
+  tchips.appendChild(b);
+});
+tsearch.addEventListener("input",drawTests);drawTests();
+
+/* ---------- fixes ---------- */
+var fl=$("#fixlist");
+FIXES.forEach(function(f,i){
+  var d=el("details");if(i===0)d.open=true;
+  d.innerHTML="<summary>"+esc(f[0])+'</summary><div class="body"><p>'+esc(f[1])+'</p><p style="color:var(--mute);font-size:14px">Evidence: '+esc(f[2])+"</p></div>";
+  fl.appendChild(d);
+});
+
+/* ---------- skills ---------- */
+SKILLS.forEach(function(s){$("#skills").appendChild(el("span",{"class":"tag"},esc(s)))});
+
+/* ---------- scroll spy ---------- */
+var links=[].slice.call(document.querySelectorAll("nav.top a"));
+var secs=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1))});
+function spy(){
+  var y=window.scrollY+120,on=0;
+  secs.forEach(function(s,i){if(s&&s.offsetTop<=y)on=i});
+  links.forEach(function(a,i){a.classList.toggle("on",i===on)});
+}
+window.addEventListener("scroll",spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
