@@ -1,0 +1,7 @@
+EmployeeID, FirstName,LastName,Department,JobTitle,Ticket
+JML001,Oliver,Smith,IT,IT Support Technician,REQ001
+JML002,Emma,Brown,HR,HR Officer,REQ002
+JML003,Noah,Taylor,Finance,Finance Officer,REQ003
+JML004,Amelia,White,Sales,Sales Officer,REQ004
+JML005,Lucas,Harris,Operations,Operations Officer,REQ005
+JML006,Mia,Clark,Management,Team Leader,REQ006
