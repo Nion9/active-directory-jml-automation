@@ -1,406 +1,239 @@
-\# Active Directory Identity Lifecycle Management (JML) \& PowerShell Automation
+<div align="center">
 
+# Active Directory Identity Lifecycle (JML) and PowerShell Automation
 
+**Joiner. Mover. Leaver. Recovered.**
+A small enterprise built in VirtualBox for a fictional Australian company, AussieTech Solutions.
 
-\## Project Overview
+![Windows Server 2025](https://img.shields.io/badge/Windows%20Server-2025-0078D4?logo=windows&logoColor=white)
+![Active Directory](https://img.shields.io/badge/Active%20Directory-DS-34e3b0)
+![PowerShell](https://img.shields.io/badge/PowerShell-automation-5391FE?logo=powershell&logoColor=white)
+![VirtualBox](https://img.shields.io/badge/VirtualBox-lab-183A61?logo=virtualbox&logoColor=white)
+![Checks](https://img.shields.io/badge/checks-11%2F11%20passed-brightgreen)
 
+[Interactive report](index.html) | [Screenshots](#evidence) | [Limits](#what-this-does-not-prove)
 
+</div>
 
-This project simulates an enterprise IT environment for a fictional Australian organisation, AussieTech Solutions. It demonstrates employee identity lifecycle management through Joiner, Mover and Leaver (JML) processes using Active Directory, PowerShell and Windows Server 2025.
+---
 
+## At a glance
 
+| 6 | 4 | 11 | 31 |
+|:-:|:-:|:-:|:-:|
+| accounts provisioned | lifecycle processes | checks passed | screenshots |
 
-The project focuses on user provisioning, role-based access management, employee offboarding, account recovery, audit logging and automated reporting.
+The project covers CSV-based onboarding, department OUs and security groups, transfers, offboarding, account recovery, ticket-based audit logs and a scheduled HTML report. Windows 11 (CLIENT01) was used to check domain sign-in and group membership.
 
+## The lifecycle
 
+```mermaid
+flowchart LR
+    CSV[Joiners.csv] -->|New-ADUser| J(Joiner)
+    J --> A[Active in department OU and group]
+    A -->|HR to IT| M(Mover)
+    M --> A
+    A -->|snapshot, disable, remove group| L(Leaver)
+    L --> D[Disabled-Users OU]
+    D -->|import snapshot, reset password, enable| R(Recovery)
+    R --> A
+    A -.-> REP[[Daily HTML report, 9:00 AM]]
+```
 
-\## Project Objectives
+## Lab architecture
 
-
-
-\- Provision employee accounts using CSV-based bulk onboarding.
-
-\- Manage departmental organisational units and security groups.
-
-\- Update employee access following departmental transfers.
-
-\- Securely disable departing employee accounts.
-
-\- Restore employee accounts using saved attributes and group memberships.
-
-\- Maintain ticket-based audit logs.
-
-\- Automate employee reporting using PowerShell and Task Scheduler.
-
-\- Validate domain authentication and security group membership from a Windows 11 workstation.
-
-
-
-\## Technologies Used
-
-
-
-| Technology | Purpose |
-
-|---|---|
-
-| Windows Server 2025 | Enterprise server environment |
-
-| Windows 11 Pro | End-user workstation |
-
-| Active Directory Domain Services | Identity and access management |
-
-| PowerShell | Administration and automation |
-
-| DNS | Domain name resolution |
-
-| Oracle VirtualBox | Virtualisation |
-
-| Task Scheduler | Scheduled report generation |
-
-| CSV | Employee onboarding data |
-
-| XML | Account attribute and membership snapshots |
-
-| HTML | Employee reporting |
-
-
-
-\## Lab Architecture
-
-
+```mermaid
+flowchart TB
+    subgraph VBox[Oracle VirtualBox - ITLAB internal network 192.168.50.0/24]
+        DC[DC01<br/>Windows Server 2025<br/>AD DS + DNS<br/>192.168.50.10]
+        CL[CLIENT01<br/>Windows 11<br/>192.168.50.20]
+    end
+    CL <-->|domain sign-in, group checks| DC
+```
 
 | Component | Configuration |
-
 |---|---|
+| Organisation | AussieTech Solutions (fictional) |
+| Domain | `corp.example.test` |
+| Domain controller | DC01, Windows Server 2025, AD DS and DNS |
+| Workstation | CLIENT01, Windows 11 |
+| Network | ITLAB internal network, `192.168.50.0/24` (DC01 `.10`, CLIENT01 `.20`) |
 
-| Organisation | AussieTech Solutions |
+**Active Directory structure**
 
-| Domain | corp.example.test |
+```text
+AussieTech-Solutions
+└── JML-Lab
+    ├── IT
+    ├── HR
+    ├── Finance
+    ├── Sales
+    ├── Operations
+    ├── Management
+    ├── Security-Groups
+    └── Disabled-Users
+```
 
-| Domain Controller | DC01 |
+## What I did
 
-| Client Workstation | CLIENT01 |
+<details open>
+<summary><b>1. Joiner: onboarding</b></summary>
 
-| Server IP | 192.168.50.10 |
+- Created six simulated employee accounts using CSV-based PowerShell commands.
+- Placed each in its department OU and security group.
+- Set temporary passwords and forced a change at first logon.
+- Recorded every onboarding in the audit log.
 
-| Client IP | 192.168.50.20 |
+</details>
 
-| Subnet | 192.168.50.0/24 |
+<details>
+<summary><b>2. Mover: JML002, Emma Brown, HR to IT</b></summary>
 
-| Internal Network | ITLAB |
+- Updated department and job title, and moved the account to the IT OU.
+- Removed the HR group and added the IT group.
+- Validated the new membership from CLIENT01.
 
+</details>
 
+<details>
+<summary><b>3. Leaver: JML003, Noah Taylor</b></summary>
 
-\## Active Directory Structure
+- Exported attributes and group memberships to an XML snapshot.
+- Disabled the account, removed the department group and moved it to Disabled-Users.
+- Logged the operation.
 
+</details>
 
+<details>
+<summary><b>4. Account recovery</b></summary>
 
-\- AussieTech-Solutions
+- Imported the saved snapshot, restored OU placement and group membership.
+- Reset the password, re-enabled the account and verified the result.
 
-&#x20; - JML-Lab
+</details>
 
-&#x20;   - IT
+<details>
+<summary><b>5. Audit logging</b></summary>
 
-&#x20;   - HR
+A reusable logging function records timestamp, action, ticket reference and description. When an entry was wrong I added a correction line instead of editing the original.
 
-&#x20;   - Finance
+```text
+12:31:46 | Administrator | REQ001 | MOVER      | JML002 transfered from HR to IT
+12:34:46 | Administrator | REQ007 | CORRECTION | JML002 Mover ticket should be REQ007, not REQ001
+13:20:48 | Administrator | REQ008 | LEAVER     | JML003 offboarded
+19:45:03 | Administrator | INC003 | RESTORE    | JML003 restored to Finance
+```
 
-&#x20;   - Sales
+Spelling in the log is exactly as it appeared in the lab. Full file: [`logs/Sample-Audit.log`](logs/Sample-Audit.log).
 
-&#x20;   - Operations
+</details>
 
-&#x20;   - Management
+<details>
+<summary><b>6. Automated reporting</b></summary>
 
-&#x20;   - Security-Groups
+A reusable PowerShell script reads employees from Active Directory and writes a formatted HTML report (employee details, department, status, summary counts). Task Scheduler runs it daily at 9:00 AM. I confirmed it works by triggering the task manually and checking the task result and the report's modified time.
 
-&#x20;   - Disabled-Users
+</details>
 
+## Final employee status
 
-
-\## Implementation
-
-
-
-\### 1. Joiner — Employee Onboarding
-
-
-
-\- Created six simulated employee accounts.
-
-\- Used CSV-based PowerShell commands for bulk provisioning.
-
-\- Assigned employees to departmental organisational units.
-
-\- Configured departmental security group memberships.
-
-\- Assigned temporary passwords and enforced password changes at first logon.
-
-\- Recorded onboarding activities in audit logs.
-
-
-
-\### 2. Mover — Employee Transfer
-
-
-
-Transferred employee JML002, Emma Brown, from HR to IT.
-
-
-
-\- Updated departmental information and job title.
-
-\- Moved the account to the IT organisational unit.
-
-\- Removed previous HR security group membership.
-
-\- Assigned the IT security group.
-
-\- Validated updated group membership from CLIENT01.
-
-
-
-\### 3. Leaver — Employee Offboarding
-
-
-
-Performed a simulated offboarding operation for employee JML003, Noah Taylor.
-
-
-
-\- Exported account attributes and group memberships.
-
-\- Disabled the employee account.
-
-\- Removed departmental security group membership.
-
-\- Moved the account to the Disabled-Users organisational unit.
-
-\- Recorded the operation in the audit log.
-
-
-
-\### 4. Account Recovery
-
-
-
-Simulated recovery of an offboarded employee.
-
-
-
-\- Retrieved previously exported account information.
-
-\- Restored departmental organisational unit placement.
-
-\- Restored security group membership.
-
-\- Reset the employee password.
-
-\- Re-enabled the account.
-
-\- Verified the restored account configuration.
-
-
-
-\### 5. Audit Logging
-
-
-
-Implemented reusable PowerShell logging functionality to record employee lifecycle operations, including:
-
-
-
-\- Timestamps
-
-\- Action types
-
-\- Ticket references
-
-\- Operation descriptions
-
-\- Correction entries
-
-
-
-Original audit entries were retained when corrections were required.
-
-
-
-\### 6. Automated Employee Reporting
-
-
-
-Developed a reusable PowerShell reporting script that retrieves employee information from Active Directory and generates a formatted HTML report.
-
-
-
-The report includes employee information, department, account status and summary statistics.
-
-
-
-Configured Windows Task Scheduler to execute the reporting script daily at 9:00 AM.
-
-
-
-Successful execution was verified by manually triggering the scheduled task and checking the task result and report modification timestamp.
-
-
-
-\## Final Employee Status
-
-
-
-| Employee ID | Employee | Department | Status |
-
+| ID | Employee | Department | Status |
 |---|---|---|---|
-
 | JML001 | Oliver Smith | IT | Active |
-
 | JML002 | Emma Brown | IT | Active |
-
 | JML003 | Noah Taylor | Finance | Active |
-
 | JML004 | Amelia White | Sales | Active |
-
 | JML005 | Lucas Harris | Operations | Active |
-
 | JML006 | Mia Clark | Management | Active |
 
+## Testing and validation
 
-
-\## Testing and Validation
-
-
-
-| Test | Result |
-
+| Check | Result |
 |---|---|
-
-| Employee account provisioning | Passed |
-
-| Departmental group assignment | Passed |
-
-| Employee transfer | Passed |
-
-| Previous group removal | Passed |
-
-| Employee account disabling | Passed |
-
-| Account attribute and membership recovery | Passed |
-
-| Audit log generation | Passed |
-
-| HTML report generation | Passed |
-
-| Scheduled task execution on demand | Passed |
-
-| Client domain authentication | Passed |
-
-| Client security group validation | Passed |
-
-
-
-\## Troubleshooting Experience
-
-
-
-During implementation, several technical issues were investigated and resolved:
-
-
-
-\- Incorrect Active Directory account attributes.
-
-\- PowerShell syntax and property errors.
-
-\- Incorrect Task Scheduler execution arguments.
-
-\- Domain authentication failure caused by an offline domain controller.
-
-\- Employee password reset and login recovery.
-
-\- Audit log corrections and ticket reference validation.
-
-
-
-\## Security Considerations
-
-
-
-\- Role-based access management through security groups.
-
-\- Temporary passwords with mandatory password changes.
-
-\- Account disabling during employee offboarding.
-
-\- Removal of obsolete departmental group memberships.
-
-\- Ticket-based audit logging.
-
-\- Exclusion of credentials and sensitive account snapshots from the public repository.
-
-
-
-\## Project Limitations
-
-
-
-This project was implemented in a simulated enterprise environment.
-
-
-
-Employee lifecycle operations were performed using PowerShell commands, supported by reusable configuration, logging and reporting scripts. A fully integrated end-to-end JML automation application was not implemented.
-
-
-
-XML snapshots preserve selected account attributes and group memberships rather than providing a complete Active Directory backup.
-
-
-
-Scheduled task execution was verified on demand. Unattended daily execution and actual file-share access using the JML security groups were not independently tested.
-
-
-
-\## Skills Demonstrated
-
-
-
-\- Active Directory administration
-
-\- Identity and access management
-
-\- Joiner, Mover and Leaver processes
-
-\- Role-based access control
-
-\- PowerShell scripting
-
-\- Windows Server administration
-
-\- Windows 11 troubleshooting
-
-\- Account provisioning and recovery
-
-\- Incident and service request management
-
-\- Audit logging
-
-\- Automated reporting
-
-\- Technical documentation
-
-
-
-\## Conclusion
-
-
-
-This project demonstrates practical identity administration and IT support capabilities within a simulated enterprise environment. It reflects common responsibilities associated with IT Support, Service Desk, Desktop Support and Junior Systems Administrator roles.
-
-
-
-\## Disclaimer
-
-
-
-AussieTech Solutions is a fictional organisation. All employee identities and operational scenarios are simulated for educational and professional portfolio purposes.
-
+| Employee account provisioning | ✅ Passed |
+| Departmental group assignment | ✅ Passed |
+| Employee transfer | ✅ Passed |
+| Previous group removal | ✅ Passed |
+| Employee account disabling | ✅ Passed |
+| Account attribute and membership recovery | ✅ Passed |
+| Audit log generation | ✅ Passed |
+| HTML report generation | ✅ Passed |
+| Scheduled task execution on demand | ✅ Passed |
+| Client domain authentication | ✅ Passed |
+| Client security group validation | ✅ Passed |
+
+## Evidence
+
+<table>
+<tr>
+<td align="center"><a href="screenshots/04-JML-Organisational-Units.png"><img src="screenshots/04-JML-Organisational-Units.png" width="260"></a><br><sub>OU structure</sub></td>
+<td align="center"><a href="screenshots/12-Bulk-Employee-Provisioning.png"><img src="screenshots/12-Bulk-Employee-Provisioning.png" width="260"></a><br><sub>Bulk provisioning</sub></td>
+<td align="center"><a href="screenshots/31-Final-JML-Audit-Logs.png"><img src="screenshots/31-Final-JML-Audit-Logs.png" width="260"></a><br><sub>Final audit log with correction</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="screenshots/24-Leaver-Disabled-OU-Validation.png"><img src="screenshots/24-Leaver-Disabled-OU-Validation.png" width="260"></a><br><sub>Leaver in Disabled-Users</sub></td>
+<td align="center"><a href="screenshots/29-Scheduled-Task-Success.png"><img src="screenshots/29-Scheduled-Task-Success.png" width="260"></a><br><sub>Scheduled task result</sub></td>
+<td align="center"><a href="screenshots/33-CLIENT01-Mover-Validation.png"><img src="screenshots/33-CLIENT01-Mover-Validation.png" width="260"></a><br><sub>Mover check from CLIENT01</sub></td>
+</tr>
+</table>
+
+<details>
+<summary>All 31 screenshots</summary>
+
+| Phase | Files |
+|---|---|
+| Setup | [01](screenshots/01-VirtualBox-Lab-Environment.png) · [02](screenshots/02-DC01-Server-Configuration.png) · [03](screenshots/03-Project-Folder-Structure.png) · [04](screenshots/04-JML-Organisational-Units.png) · [05](screenshots/05-Department-Security-Groups.png) · [06](screenshots/06-PowerShell-Safety-Guard-Validation.png) · [07](screenshots/07-PowerShell-Logging-Script.png) |
+| Joiner | [08](screenshots/08-Employee-CSV-Data.png) · [09](screenshots/09-First-Employee-Provisioning-Dry-Run.png) · [10](screenshots/10-First-Employee-AD-Validation.png) · [11](screenshots/11-Bulk-Onboarding-Dry-Run.png) · [12](screenshots/12-Bulk-Employee-Provisioning.png) · [13](screenshots/13-Employee-Group-Assignment-Dry-Run.png) · [14](screenshots/14-Employee-Account-Activation.png) · [15](screenshots/15-Joiner-Audit-Logs.png) |
+| Mover | [16](screenshots/16-Mover-Before-Transfer.png) · [17](screenshots/17-Mover-OU-Transfer-Dry-Run.png) · [18](screenshots/18-Mover-Security-Group-Update.png) |
+| Leaver | [21](screenshots/21-Leaver-Account-Snapshot.png) · [22](screenshots/22-Leaver-Account-Disabled.png) · [23](screenshots/23-Leaver-Group-Removal.png) · [24](screenshots/24-Leaver-Disabled-OU-Validation.png) · [25](screenshots/25-Leaver-Audit-Logs.png) |
+| Recovery | [26](screenshots/26-Account-Recovery-Snapshot-Import.png) · [27](screenshots/27-Restored-Account-Validation.png) |
+| Report and final checks | [28](screenshots/28-Task-Scheduler-Configuration.png) · [29](screenshots/29-Scheduled-Task-Success.png) · [30](screenshots/30-Generated-Employee-HTML-Report.png) · [31](screenshots/31-Final-JML-Audit-Logs.png) · [32](screenshots/32-Final-Security-Group-Validation.png) · [33](screenshots/33-CLIENT01-Mover-Validation.png) |
+
+</details>
+
+## Troubleshooting
+
+- Incorrect Active Directory account attributes.
+- PowerShell syntax and property errors.
+- Wrong Task Scheduler execution arguments.
+- Domain sign-in failing because the domain controller was offline.
+- Employee password reset and login recovery.
+- Audit log corrections and ticket reference checks.
+
+## Security considerations
+
+- Role-based access through security groups.
+- Temporary passwords with a forced change at first logon.
+- Accounts disabled at offboarding and obsolete group memberships removed.
+- Ticket-based audit logging.
+- Credentials and account snapshots are kept out of this repository.
+
+## What this does not prove
+
+> This was a simulated environment. Lifecycle actions were PowerShell commands backed by reusable configuration, logging and reporting scripts. There is no fully integrated end-to-end JML application.
+
+- XML snapshots keep selected attributes and group memberships. They are not a full Active Directory backup.
+- The scheduled task was verified on demand. The unattended daily run, and real file-share access through the JML groups, were not tested.
+
+## Skills demonstrated
+
+`Active Directory` · `Identity and access management` · `Joiner, Mover, Leaver` · `Role-based access control` · `PowerShell` · `Windows Server` · `Windows 11 troubleshooting` · `Provisioning and recovery` · `Incident and service requests` · `Audit logging` · `Automated reporting` · `Technical documentation`
+
+Relevant to IT Support, Service Desk, Desktop Support and Junior Systems Administrator roles.
+
+## Repository layout
+
+```text
+index.html      interactive report (GitHub Pages)
+screenshots/    evidence, sensitive identifiers redacted
+logs/           sample audit log
+docs/           diagrams
+src/            PowerShell scripts (add yours here)
+data/           Joiners.csv (add yours here)
+```
+
+## Author
+
+**Minhajul Islam Nion**, Canberra · [GitHub](https://github.com/Nion9) · [LinkedIn](https://www.linkedin.com/in/nion007)
+
+*AussieTech Solutions is a fictional organisation. All employee identities and scenarios are simulated for education and portfolio use.*
