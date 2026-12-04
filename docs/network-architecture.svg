@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">JML lab network architecture</title>
+<desc id="d">A VirtualBox host runs DC01 and CLIENT01 on an internal network called ITLAB. DC01 also has a NAT adapter to the internet.</desc>
+<rect width="820" height="440" rx="18" fill="#0f172a"/>
+<rect x="30" y="60" width="760" height="340" rx="14" fill="#111c33" stroke="#475569" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="50" y="90" fill="#94a3b8" font-size="15">Host computer, Oracle VirtualBox</text>
+<g>
+<rect x="70" y="120" width="260" height="130" rx="12" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+<text x="200" y="152" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">DC01</text>
+<text x="200" y="178" fill="#bfdbfe" font-size="14" text-anchor="middle">Windows Server 2025</text>
+<text x="200" y="202" fill="#bfdbfe" font-size="14" text-anchor="middle">AD DS and DNS</text>
+<text x="200" y="226" fill="#fff" font-size="14" text-anchor="middle">192.168.50.10</text>
+</g>
+<g>
+<rect x="490" y="120" width="260" height="130" rx="12" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+<text x="620" y="152" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">CLIENT01</text>
+<text x="620" y="178" fill="#bbf7d0" font-size="14" text-anchor="middle">Windows 11</text>
+<text x="620" y="202" fill="#bbf7d0" font-size="14" text-anchor="middle">Domain-joined endpoint</text>
+<text x="620" y="226" fill="#fff" font-size="14" text-anchor="middle">192.168.50.20</text>
+</g>
+<line x1="200" y1="250" x2="200" y2="318" stroke="#fbbf24" stroke-width="3"/>
+<line x1="620" y1="250" x2="620" y2="318" stroke="#fbbf24" stroke-width="3"/>
+<rect x="70" y="318" width="680" height="44" rx="10" fill="#78350f" stroke="#fbbf24" stroke-width="2"/>
+<text x="410" y="346" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">ITLAB internal network  192.168.50.0/24  (corp.example.test)</text>
+<line x1="330" y1="185" x2="490" y2="185" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="410" y="177" fill="#94a3b8" font-size="12" text-anchor="middle">sign-in and DNS</text>
+<g>
+<ellipse cx="200" cy="30" rx="70" ry="20" fill="#334155" stroke="#94a3b8"/>
+<text x="200" y="35" fill="#e2e8f0" font-size="14" text-anchor="middle">Internet (NAT)</text>
+<line x1="200" y1="50" x2="200" y2="120" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+</g>
+</svg>

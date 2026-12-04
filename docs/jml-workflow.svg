@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title id="t">Employee lifecycle workflow</title>
+<desc id="d">Joiner, Mover, Leaver and Restore workflows all write to one audit log. A scheduled task builds an HTML report from Active Directory.</desc>
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#cbd5e1"/></marker></defs>
+<rect width="900" height="400" rx="18" fill="#0f172a"/>
+<g font-size="14" fill="#fff" text-anchor="middle">
+<rect x="30" y="50" width="180" height="120" rx="12" fill="#1d4ed8"/><text x="120" y="85" font-size="20" font-weight="700">Joiner</text><text x="120" y="113" fill="#dbeafe">CSV import</text><text x="120" y="135" fill="#dbeafe">account and groups</text><text x="120" y="157" fill="#dbeafe">REQ002 to REQ006</text>
+<rect x="250" y="50" width="180" height="120" rx="12" fill="#b45309"/><text x="340" y="85" font-size="20" font-weight="700">Mover</text><text x="340" y="113" fill="#fef3c7">HR to IT</text><text x="340" y="135" fill="#fef3c7">OU, attributes, groups</text><text x="340" y="157" fill="#fef3c7">REQ007</text>
+<rect x="470" y="50" width="180" height="120" rx="12" fill="#b91c1c"/><text x="560" y="85" font-size="20" font-weight="700">Leaver</text><text x="560" y="113" fill="#fee2e2">snapshot, disable</text><text x="560" y="135" fill="#fee2e2">remove group, move OU</text><text x="560" y="157" fill="#fee2e2">REQ008</text>
+<rect x="690" y="50" width="180" height="120" rx="12" fill="#15803d"/><text x="780" y="85" font-size="20" font-weight="700">Restore</text><text x="780" y="113" fill="#dcfce7">import snapshot</text><text x="780" y="135" fill="#dcfce7">OU, group, password</text><text x="780" y="157" fill="#dcfce7">INC003</text>
+</g>
+<line x1="210" y1="110" x2="248" y2="110" stroke="#cbd5e1" stroke-width="3" marker-end="url(#a)"/>
+<line x1="430" y1="110" x2="468" y2="110" stroke="#cbd5e1" stroke-width="3" marker-end="url(#a)"/>
+<line x1="650" y1="110" x2="688" y2="110" stroke="#cbd5e1" stroke-width="3" marker-end="url(#a)"/>
+<g stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"><line x1="120" y1="170" x2="120" y2="228"/><line x1="340" y1="170" x2="340" y2="228"/><line x1="560" y1="170" x2="560" y2="228"/><line x1="780" y1="170" x2="780" y2="228"/></g>
+<rect x="30" y="228" width="840" height="50" rx="10" fill="#334155" stroke="#94a3b8"/>
+<text x="450" y="259" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">Write-JMLLog: time, administrator, ticket, action, message</text>
+<rect x="30" y="308" width="840" height="60" rx="10" fill="#4c1d95" stroke="#a78bfa"/>
+<text x="450" y="334" fill="#fff" font-size="16" font-weight="600" text-anchor="middle">Task Scheduler, 9:00 AM daily: Report.ps1 reads JML-Lab and writes EmployeeReport.html</text>
+<text x="450" y="354" fill="#ddd6fe" font-size="13" text-anchor="middle">Active and disabled counts, name, ID, department, title, status</text>
+</svg>
