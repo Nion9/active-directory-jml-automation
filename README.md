@@ -166,14 +166,14 @@ A reusable PowerShell script reads employees from Active Directory and writes a 
 
 <table>
 <tr>
-<td align="center"><a href="screenshots/04-JML-Organisational-Units.png"><img src="screenshots/04-JML-Organisational-Units.png" width="260"></a><br><sub>OU structure</sub></td>
-<td align="center"><a href="screenshots/12-Bulk-Employee-Provisioning.png"><img src="screenshots/12-Bulk-Employee-Provisioning.png" width="260"></a><br><sub>Bulk provisioning</sub></td>
-<td align="center"><a href="screenshots/31-Final-JML-Audit-Logs.png"><img src="screenshots/31-Final-JML-Audit-Logs.png" width="260"></a><br><sub>Final audit log with correction</sub></td>
+<td align="center"><a href="Screenshots/04-JML-Organisational-Units.png"><img src="Screenshots/04-JML-Organisational-Units.png" width="260"></a><br><sub>OU structure</sub></td>
+<td align="center"><a href="Screenshots/12-Bulk-Employee-Provisioning.png"><img src="Screenshots/12-Bulk-Employee-Provisioning.png" width="260"></a><br><sub>Bulk provisioning</sub></td>
+<td align="center"><a href="Screenshots/31-Final-JML-Audit-Logs.png"><img src="Screenshots/31-Final-JML-Audit-Logs.png" width="260"></a><br><sub>Final audit log with correction</sub></td>
 </tr>
 <tr>
-<td align="center"><a href="screenshots/24-Leaver-Disabled-OU-Validation.png"><img src="screenshots/24-Leaver-Disabled-OU-Validation.png" width="260"></a><br><sub>Leaver in Disabled-Users</sub></td>
-<td align="center"><a href="screenshots/29-Scheduled-Task-Success.png"><img src="screenshots/29-Scheduled-Task-Success.png" width="260"></a><br><sub>Scheduled task result</sub></td>
-<td align="center"><a href="screenshots/33-CLIENT01-Mover-Validation.png"><img src="screenshots/33-CLIENT01-Mover-Validation.png" width="260"></a><br><sub>Mover check from CLIENT01</sub></td>
+<td align="center"><a href="Screenshots/24-Leaver-Disabled-OU-Validation.png"><img src="Screenshots/24-Leaver-Disabled-OU-Validation.png" width="260"></a><br><sub>Leaver in Disabled-Users</sub></td>
+<td align="center"><a href="Screenshots/29-Scheduled-Task-Success.png"><img src="Screenshots/29-Scheduled-Task-Success.png" width="260"></a><br><sub>Scheduled task result</sub></td>
+<td align="center"><a href="Screenshots/33-CLIENT01-Mover-Validation.png"><img src="Screenshots/33-CLIENT01-Mover-Validation.png" width="260"></a><br><sub>Mover check from CLIENT01</sub></td>
 </tr>
 </table>
 
@@ -182,12 +182,12 @@ A reusable PowerShell script reads employees from Active Directory and writes a 
 
 | Phase | Files |
 |---|---|
-| Setup | [01](screenshots/01-VirtualBox-Lab-Environment.png) · [02](screenshots/02-DC01-Server-Configuration.png) · [03](screenshots/03-Project-Folder-Structure.png) · [04](screenshots/04-JML-Organisational-Units.png) · [05](screenshots/05-Department-Security-Groups.png) · [06](screenshots/06-PowerShell-Safety-Guard-Validation.png) · [07](screenshots/07-PowerShell-Logging-Script.png) |
-| Joiner | [08](screenshots/08-Employee-CSV-Data.png) · [09](screenshots/09-First-Employee-Provisioning-Dry-Run.png) · [10](screenshots/10-First-Employee-AD-Validation.png) · [11](screenshots/11-Bulk-Onboarding-Dry-Run.png) · [12](screenshots/12-Bulk-Employee-Provisioning.png) · [13](screenshots/13-Employee-Group-Assignment-Dry-Run.png) · [14](screenshots/14-Employee-Account-Activation.png) · [15](screenshots/15-Joiner-Audit-Logs.png) |
-| Mover | [16](screenshots/16-Mover-Before-Transfer.png) · [17](screenshots/17-Mover-OU-Transfer-Dry-Run.png) · [18](screenshots/18-Mover-Security-Group-Update.png) |
-| Leaver | [21](screenshots/21-Leaver-Account-Snapshot.png) · [22](screenshots/22-Leaver-Account-Disabled.png) · [23](screenshots/23-Leaver-Group-Removal.png) · [24](screenshots/24-Leaver-Disabled-OU-Validation.png) · [25](screenshots/25-Leaver-Audit-Logs.png) |
-| Recovery | [26](screenshots/26-Account-Recovery-Snapshot-Import.png) · [27](screenshots/27-Restored-Account-Validation.png) |
-| Report and final checks | [28](screenshots/28-Task-Scheduler-Configuration.png) · [29](screenshots/29-Scheduled-Task-Success.png) · [30](screenshots/30-Generated-Employee-HTML-Report.png) · [31](screenshots/31-Final-JML-Audit-Logs.png) · [32](screenshots/32-Final-Security-Group-Validation.png) · [33](screenshots/33-CLIENT01-Mover-Validation.png) |
+| Setup | [01](Screenshots/01-VirtualBox-Lab-Environment.png) · [02](Screenshots/02-DC01-Server-Configuration.png) · [03](Screenshots/03-Project-Folder-Structure.png) · [04](Screenshots/04-JML-Organisational-Units.png) · [05](Screenshots/05-Department-Security-Groups.png) · [06](Screenshots/06-PowerShell-Safety-Guard-Validation.png) · [07](Screenshots/07-PowerShell-Logging-Script.png) |
+| Joiner | [08](Screenshots/08-Employee-CSV-Data.png) · [09](Screenshots/09-First-Employee-Provisioning-Dry-Run.png) · [10](Screenshots/10-First-Employee-AD-Validation.png) · [11](Screenshots/11-Bulk-Onboarding-Dry-Run.png) · [12](Screenshots/12-Bulk-Employee-Provisioning.png) · [13](Screenshots/13-Employee-Group-Assignment-Dry-Run.png) · [14](Screenshots/14-Employee-Account-Activation.png) · [15](Screenshots/15-Joiner-Audit-Logs.png) |
+| Mover | [16](Screenshots/16-Mover-Before-Transfer.png) · [17](Screenshots/17-Mover-OU-Transfer-Dry-Run.png) · [18](Screenshots/18-Mover-Security-Group-Update.png) |
+| Leaver | [21](Screenshots/21-Leaver-Account-Snapshot.png) · [22](Screenshots/22-Leaver-Account-Disabled.png) · [23](Screenshots/23-Leaver-Group-Removal.png) · [24](Screenshots/24-Leaver-Disabled-OU-Validation.png) · [25](Screenshots/25-Leaver-Audit-Logs.png) |
+| Recovery | [26](Screenshots/26-Account-Recovery-Snapshot-Import.png) · [27](Screenshots/27-Restored-Account-Validation.png) |
+| Report and final checks | [28](Screenshots/28-Task-Scheduler-Configuration.png) · [29](Screenshots/29-Scheduled-Task-Success.png) · [30](Screenshots/30-Generated-Employee-HTML-Report.png) · [31](Screenshots/31-Final-JML-Audit-Logs.png) · [32](Screenshots/32-Final-Security-Group-Validation.png) · [33](Screenshots/33-CLIENT01-Mover-Validation.png) |
 
 </details>
 
@@ -225,11 +225,12 @@ Relevant to IT Support, Service Desk, Desktop Support and Junior Systems Adminis
 
 ```text
 index.html      interactive report (GitHub Pages)
-screenshots/    evidence, sensitive identifiers redacted
+Screenshots/    evidence, sensitive identifiers redacted
+Scripts/        PowerShell scripts
+Reports/        generated HTML employee report
 logs/           sample audit log
 docs/           diagrams
-src/            PowerShell scripts (add yours here)
-data/           Joiners.csv (add yours here)
+data/           Joiners.csv
 ```
 
 ## Author
