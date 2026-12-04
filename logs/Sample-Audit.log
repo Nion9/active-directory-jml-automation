@@ -1,0 +1,13 @@
+23:20:24 | INC001 | Test | Logging works
+23:25:14 | Administrator | INC002 | Test | Audit verified
+12:16:23 | Administrator | REQ002 | JOINER | Onboarded JML002
+12:16:23 | Administrator | REQ003 | JOINER | Onboarded JML003
+12:16:23 | Administrator | REQ004 | JOINER | Onboarded JML004
+12:16:23 | Administrator | REQ005 | JOINER | Onboarded JML005
+12:16:23 | Administrator | REQ006 | JOINER | Onboarded JML006
+12:31:46 | Administrator | REQ001 | MOVER | JML002 transfered from HR to IT
+12:34:46 | Administrator | REQ007 | CORRECTION | JML002 Mover ticket should be REQ007, not REQ001
+13:18:21 | Administrator | REQ008 | LEAVER |
+13:20:48 | Administrator | REQ008 | LEAVER | JML003 offboarded
+19:45:03 | Administrator | INC003 | RESTORE | JML003 restored to Finance
+21:34:12 | Administrator | INC003 | RESTORE | JML003 reactivate and Finance membership varified
