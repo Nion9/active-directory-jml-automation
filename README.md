@@ -639,7 +639,7 @@ A browser-based project report is available through GitHub Pages, providing an a
 
 <div align="center">
 
-### [View Interactive Project Report](https://nion9.github.io/active-directory-jml-automation/)
+### [View Interactive Project Report](https://github.com/Nion9/active-directory-jml-automation/blob/main/Reports/EmployeeReport.html)
 
 </div>
 
